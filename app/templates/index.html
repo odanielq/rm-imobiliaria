@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.M Imobiliária - Orçamento</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <section class="hero">
+            <div>
+                <p class="tag">R.M Imobiliária</p>
+                <h1>Gerador de Orçamento Mensal</h1>
+                <p>Calcule aluguel, contrato parcelado e gere CSV com 12 parcelas.</p>
+            </div>
+        </section>
+
+        {% if erro %}
+            <div class="alerta">{{ erro }}</div>
+        {% endif %}
+
+        <section class="card grid">
+            <form action="/orcamento" method="post" class="formulario">
+                <label>Tipo de imóvel</label>
+                <select name="tipo" required>
+                    <option value="apartamento">Apartamento - R$ 700,00 / 1 quarto</option>
+                    <option value="casa">Casa - R$ 900,00 / 1 quarto</option>
+                    <option value="estudio">Estúdio - R$ 1.200,00</option>
+                </select>
+
+                <label>Quantidade de quartos</label>
+                <input type="number" name="quartos" min="1" max="2" value="1" required>
+                <small>Apartamento e casa têm 1 ou 2 quartos; estúdio tem 1 quarto.</small>
+
+                <label>Possui crianças?</label>
+                <select name="possui_criancas" required>
+                    <option value="nao">Não</option>
+                    <option value="sim">Sim</option>
+                </select>
+                <small>Apartamento sem crianças recebe 5% de desconto.</small>
+
+                <label>Garagem para casa/apartamento?</label>
+                <select name="garagem" required>
+                    <option value="nao">Não</option>
+                    <option value="sim">Sim - R$ 300,00</option>
+                </select>
+
+                <label>Vagas de estacionamento para estúdio</label>
+                <input type="number" name="vagas_estudio" min="0" value="0" required>
+                <small>Até 2 vagas: R$ 250,00. Acima disso: + R$ 60,00 por vaga extra.</small>
+
+                <label>Parcelas do contrato imobiliário</label>
+                <input type="number" name="parcelas_contrato" min="1" max="5" value="5" required>
+                <small>Contrato total: R$ 2.000,00, dividido em até 5 vezes.</small>
+
+                <button type="submit">Gerar orçamento</button>
+            </form>
+
+            <aside class="resultado">
+                {% if resultado %}
+                    <h2>Resumo do orçamento</h2>
+                    <div class="preco">{{ resultado.aluguel_mensal_formatado }}</div>
+                    <p>Aluguel mensal orçado</p>
+
+                    <ul>
+                        {% for item in resultado.detalhes %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="contrato">
+                        <strong>Contrato imobiliário:</strong><br>
+                        Total: {{ resultado.contrato_total_formatado }}<br>
+                        Parcelamento: {{ resultado.contrato.parcelas_contrato }}x de {{ resultado.valor_parcela_contrato_formatado }}
+                    </div>
+
+                    <a class="botao-secundario" href="/csv">Baixar CSV com 12 parcelas</a>
+                {% else %}
+                    <h2>Seu orçamento aparecerá aqui</h2>
+                    <p>Preencha os dados ao lado para visualizar o aluguel mensal, contrato e opção de CSV.</p>
+                {% endif %}
+            </aside>
+        </section>
+    </main>
+</body>
+</html>
